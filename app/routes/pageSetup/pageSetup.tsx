@@ -39,13 +39,10 @@ const PageSetup = () => {
         px-4
         py-10
         text-black
-
         max-[480px]:px-3
         max-[480px]:py-6
-
         md:px-6
         md:py-8
-
         lg:px-4
         lg:py-10
       "
@@ -59,11 +56,8 @@ const PageSetup = () => {
           flex-col
           items-center
           gap-8
-
           max-[480px]:gap-6
-
           md:gap-7
-
           lg:gap-8
         "
       >

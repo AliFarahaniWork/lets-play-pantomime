@@ -1,12 +1,19 @@
+import type { Category } from "~/data/WORD_BANK";
+
+export type Difficulty = "راحت" | "معمولی" | "سخت"
 
 export type WordBank = {
   id: number;
   text: string;
   category: string;
-  difficulty: "easy" | "medium" | "hard";
+  difficulty: Difficulty;
 };
 
 export type PlayGameStore = {
+  selectCategory: Category | null;
+  setSelectedCategory: (value: Category | null) => void;
+  selectDifficulty: Difficulty | null;
+  setDifficulty: (difficulty: Difficulty | null) => void;
   words: WordBank[];
   currentTeamIndex: number;
   setCurrentTeam: (value: number) => void;

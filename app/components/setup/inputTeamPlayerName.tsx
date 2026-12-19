@@ -2,7 +2,6 @@ import { usePageSetupStore } from "~/stores/pageSetupStore";
 import { Button } from "~/components/ui/button";
 import { Field, FieldGroup } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
-
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -15,6 +14,7 @@ export function InputTeamPlayerName() {
   const schema = yup.object({
     teamName: yup
       .string()
+      .trim()
       .required("Team Name Required")
       .min(1, "You Can't Input Empty Name"),
   });
@@ -37,7 +37,6 @@ export function InputTeamPlayerName() {
 
   const onSubmit = (data: TeamForm) => {
     addTeam(data.teamName);
-
     reset();
   };
 

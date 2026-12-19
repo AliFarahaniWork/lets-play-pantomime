@@ -1,6 +1,8 @@
 import { CATEGORY, type Category } from "~/data/WORD_BANK";
 import { Button } from "~/components/ui/button";
 
+
+
 type SelectCategoryProps = {
   selectCategory: Category | null;
   selectCategoryFunc: (category: Category) => void;
@@ -10,6 +12,11 @@ export const SelectCategory = ({
   selectCategory,
   selectCategoryFunc,
 }: SelectCategoryProps) => {
+
+
+
+
+
   return (
     <div
       className="
@@ -38,11 +45,8 @@ export const SelectCategory = ({
             max-[480px]:h-9
             max-[480px]:px-3
             max-[480px]:text-xs
-
             md:text-sm
-
             lg:text-sm
-
             ${
               category === selectCategory
                 ? `

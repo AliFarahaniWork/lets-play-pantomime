@@ -15,6 +15,15 @@ export const usePlayGameStore = create<PlayGameStore>()(
       wordIndex: 0,
       gameStarted: false,
       gameTime: 0,
+      selectCategory: null,
+      setSelectedCategory: (value) => {
+        set({ selectCategory: value });
+      },
+      selectDifficulty: null,
+      setDifficulty: (value) => {
+        set({ selectDifficulty: value });
+      },
+
       setCurrentTeam: (value) => {
         set({ currentTeamIndex: value });
       },
@@ -45,16 +54,25 @@ export const usePlayGameStore = create<PlayGameStore>()(
       },
       playAgain: () => {
         set((state) => ({
-          currentTeam: 0,
+          currentTeamIndex: 0,
           currentRound: 0,
           gameStarted: false,
           gameTime: 0,
           wordIndex: state.wordIndex + 1,
+          selectCategory: null,
+          selectDifficulty: null,
         }));
       },
     }),
     {
       name: "Play Game Data",
+      partialize: (state) => ({
+        currentRound: state.currentRound,
+        playerChoice: state.playerChoice,
+        wordIndex: state.wordIndex,
+        gameStarted: state.gameStarted,
+        gameTime: state.gameTime,
+      }),
     },
   ),
 );

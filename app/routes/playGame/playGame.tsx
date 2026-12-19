@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router";
 
 import { usePageSetupStore } from "~/stores/pageSetupStore";
@@ -10,6 +10,17 @@ import { Button } from "~/components/ui/button";
 import { type Category, type Difficulty } from "~/data/WORD_BANK";
 import { SelectDifficulty } from "~/components/play/selectDifficulty";
 import { SelectCategory } from "~/components/play/selectCategory";
+
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+
+  //Vallidation (yup)
+  const schema = yup.object({
+    category: yup.string().required("یک دسته بندی انتخاب کنید"),
+    difficulty: yup.string().required("سختی رو انتخاب کن")
+  });
+
 
 const PlayGame = () => {
   const navigate = useNavigate();
@@ -46,6 +57,45 @@ const PlayGame = () => {
 
   const nextWord = usePlayGameStore((s) => s.nextWord);
 
+  // Select Category
+  const selectCategory = usePlayGameStore((s) => s.selectCategory);
+  const setSelectCategory = usePlayGameStore((s) => s.setSelectedCategory);
+
+  // Select Difficulty
+  const selectDifficulty = usePlayGameStore((s) => s.selectDifficulty);
+  const setDifficulty = usePlayGameStore((s) => s.setDifficulty);
+
+  const getDifficultyScore = (difficulty: Difficulty) => {
+    if (difficulty === "راحت") return 1;
+    if (difficulty === "معمولی") return 2;
+    return 3;
+  };
+
+  const selectDifficultyFunc = (difficulty: Difficulty) => {
+    setDifficulty(difficulty);
+    setValue("difficulty", difficulty, { shouldValidate: true });
+  };
+
+  //Hook Form
+
+  const {
+    handleSubmit,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(schema),
+    defaultValues: {
+      category: selectCategory ?? "",
+      difficulty: selectDifficulty ?? "",
+    },
+  });
+
+  const handleSelectCategory = (category: Category) => {
+    setSelectCategory(category);
+    setValue("category", category, { shouldValidate: true });
+  };
+
   // Next Round useEffect
   useEffect(() => {
     const nextTurn = () => {
@@ -53,27 +103,32 @@ const PlayGame = () => {
         setCurrentTeam(currentTeamIndex + 1);
       } else {
         let countCurrentRound = currentRound + 1;
-
         setCurrentRound(countCurrentRound);
         setCurrentTeam(0);
       }
-
       setGameStarted(false);
       setGameTime(time);
+      setSelectCategory(null);
+      setDifficulty(null);
+      reset({ category: "", difficulty: "" });
     };
 
     if (gameStarted && gameTime === 0 && currentRound !== round) {
       nextTurn();
-    } else if (currentRound >= round) {
-      navigate("/winner");
-
-      console.log(data, gameStarted, currentRound, time, round);
     }
   }, [gameTime, gameStarted]);
 
   useEffect(() => {
-    setGameTime(time);
-  }, [time]);
+    if (currentRound >= round && round !== 0) {
+      navigate("/winner");
+    }
+  }, [currentRound, round]);
+
+  useEffect(() => {
+    if (!gameStarted) {
+      setGameTime(time);
+    }
+  }, [time, gameStarted]);
 
   // Timer useEffect
   useEffect(() => {
@@ -83,36 +138,15 @@ const PlayGame = () => {
           if (previousTime > 0) {
             return previousTime - 1;
           }
-
-          return time;
+          return 0;
         });
-      }, 1000);
+      }, 100);
 
       return () => {
         clearInterval(intervalId);
       };
     }
   }, [gameStarted]);
-
-  // Select Category
-  const [selectCategory, setSelectedCategory] = useState<Category | null>(null);
-
-  const selectCategoryFunc = (category: Category) => {
-    setSelectedCategory(category);
-  };
-
-  // Select Difficulty
-  const [selectDifficulty, setDifficulty] = useState<Difficulty | null>(null);
-
-  const getDifficultyScore = (difficulty: Difficulty) => {
-    if (difficulty === "easy") return 1;
-    if (difficulty === "medium") return 2;
-    return 3;
-  };
-
-  const selectDifficultyFunc = (difficulty: Difficulty) => {
-    setDifficulty(difficulty);
-  };
 
   // Filter words by category
   const filteredWords = words.filter(
@@ -135,16 +169,12 @@ const PlayGame = () => {
         px-4
         py-8
         text-black
-
         max-[480px]:px-3
         max-[480px]:py-4
-
         md:px-6
         md:py-6
-
         lg:px-4
-        lg:py-8
-      "
+        lg:py-8"
     >
       <div className="mx-auto flex w-full max-w-[700px] flex-col">
         <div
@@ -154,12 +184,9 @@ const PlayGame = () => {
             justify-between
             border-b
             pb-4
-
             max-[480px]:pb-3
-
             md:pb-4
-            lg:pb-4
-          "
+            lg:pb-4"
         >
           <div>
             <p className="text-xs uppercase tracking-wider text-gray-400">
@@ -178,6 +205,26 @@ const PlayGame = () => {
               "
             >
               {currentRound} / {round}
+            </p>
+          </div>
+
+          <div className="min-w-0">
+            <p className="text-xs uppercase tracking-wider text-gray-400">
+              Team
+            </p>
+
+            <p
+              className="
+                break-words
+                font-semibold
+
+                max-[480px]:text-sm
+
+                md:text-base
+                lg:text-base
+              "
+            >
+              {data[currentTeamIndex]?.teamName}
             </p>
           </div>
 
@@ -217,12 +264,8 @@ const PlayGame = () => {
               flex-col
               items-center
               py-14
-
               max-[480px]:py-6
-
-              md:py-10
-              lg:py-14
-            "
+              md:py-10 lg:py-14"
           >
             {/* CURRENT TEAM */}
             <div className="w-full min-w-0 text-center">
@@ -353,14 +396,16 @@ const PlayGame = () => {
             {/* SELECT CATEGORY */}
             <SelectCategory
               selectCategory={selectCategory}
-              selectCategoryFunc={selectCategoryFunc}
+              selectCategoryFunc={handleSelectCategory}
             />
+            {errors.category && <div> {errors.category.message}</div>}
 
             {/* SELECT Difficulty */}
             <SelectDifficulty
               selectDifficulty={selectDifficulty}
               selectDifficultyFunc={selectDifficultyFunc}
             />
+            {errors.difficulty && <div> {errors.difficulty.message}</div>}
 
             {/* START */}
             <Button
@@ -390,7 +435,7 @@ const PlayGame = () => {
                 lg:h-12
                 lg:text-base
               "
-              onClick={() => setGameStarted(true)}
+              onClick={handleSubmit(() => setGameStarted(true))}
             >
               Start Turn
             </Button>

@@ -20,11 +20,8 @@ export const RoundSelector = () => {
         items-center
         gap-3
         px-4
-
         max-[480px]:px-0
-
         md:px-4
-
         lg:px-4
       "
     >
